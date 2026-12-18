@@ -80,6 +80,10 @@ class Post(models.Model):
         default=True,
         help_text='Снимите галочку, чтобы скрыть публикацию.',
     )
+    is_hidden_by_admin = models.BooleanField(
+        'Снят с публикации администратором',
+        default=False,
+    )
     created_at = models.DateTimeField('Добавлено', auto_now_add=True)
     image = models.ImageField(
         'Фото',

@@ -32,33 +32,42 @@ class LocationAdmin(admin.ModelAdmin):
 class PostAdmin(admin.ModelAdmin):
     list_display = (
         'title',
-        'pub_date',
         'author',
         'category',
-        'location',
+        'pub_date',
         'is_published',
-        'created_at',
+        'is_hidden_by_admin',
     )
-    list_editable = (
-        'category',
-        'location',
-        'is_published',
-    )
+    list_editable = ('is_published',)
+    list_filter = ('is_published', 'is_hidden_by_admin', 'category', 'location')
     search_fields = ('title', 'text')
-    list_filter = (
-        'is_published',
-        'category',
-        'location',
-    )
+    list_per_page = 10
+    actions = ('unpublish_posts',)
+
+    @admin.action(description='Снять выбранные публикации с публикации')
+    def unpublish_posts(self, request, queryset):
+        updated = queryset.update(
+            is_published=False,
+            is_hidden_by_admin=True,
+        )
+        self.message_user(
+            request,
+            f'Снято с публикации постов: {updated}.',
+        )
+
+    def save_model(self, request, obj, form, change):
+        if not obj.is_published and (
+            not change or 'is_published' in form.changed_data
+        ):
+            obj.is_hidden_by_admin = True
+        elif obj.is_published:
+            obj.is_hidden_by_admin = False
+        super().save_model(request, obj, form, change)
 
 
 @admin.register(Comment)
 class CommentAdmin(admin.ModelAdmin):
-    list_display = (
-        'text',
-        'post',
-        'author',
-        'created_at',
-    )
-    search_fields = ('text',)
-    list_filter = ('created_at',)
+    list_display = ('text', 'post', 'author', 'created_at')
+    search_fields = ('text', 'author__username', 'post__title')
+    list_filter = ('author', 'post', 'created_at')
+    list_per_page = 10

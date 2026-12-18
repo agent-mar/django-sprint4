@@ -1,4 +1,4 @@
-{% if user.is_authenticated %}
+{% if user.is_authenticated and post.is_published and post.category.is_published %}
   {% load django_bootstrap5 %}
   <h5 class="mb-4">Оставить комментарий</h5>
   <form method="post" action="{% url 'blog:add_comment' post.id %}">
@@ -6,6 +6,8 @@
     {% bootstrap_form form %}
     {% bootstrap_button button_type="submit" content="Отправить" %}
   </form>
+{% elif not post.is_published or not post.category.is_published %}
+  <p class="text-muted">Нельзя оставлять комментарии к неопубликованному посту.</p>
 {% endif %}
 <br>
 {% for comment in comments %}
